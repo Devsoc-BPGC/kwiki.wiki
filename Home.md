@@ -6,4 +6,7 @@
 
 ## Index
 ### Loading data from internet
-1. [Fresco](https://github.com/MobileApplicationsClub/kwiki/wiki/Fresco)
+1. [[Fresco]]
+
+### Storing Data
+1. [[Shared Preferences]]
