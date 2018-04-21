@@ -11,5 +11,5 @@
 ### Storing Data
 1. [[Shared Preferences]]
 
-## UX Components
+### UX Components
 1. [[Chrome Custom Tabs]]
