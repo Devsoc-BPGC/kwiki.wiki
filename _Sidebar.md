@@ -8,4 +8,7 @@
 ### UX Components
 1. [[Chrome Custom Tabs]]
 
+### Miscellaneous
+1. [[git]]
+
 ### [[About Kwiki]]
