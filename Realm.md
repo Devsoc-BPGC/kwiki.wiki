@@ -174,3 +174,105 @@ realm.executeTransaction(new Realm.Transaction() {
     }
 });
 ```
+
+## Using RealmObjects
+RealmObjects are live, auto-updating views into the underlying data; you never have to refresh objects. Changes to objects are instantly reflected in query results.
+```java
+realm.executeTransaction(new Realm.Transaction() {
+    @Override
+    public void execute(Realm realm) {
+        Dog myDog = realm.createObject(Dog.class);
+        myDog.setName("Fido");
+        myDog.setAge(1);
+    }
+});
+Dog myDog = realm.where(Dog.class).equalTo("age", 1).findFirst();
+
+realm.executeTransaction(new Realm.Transaction() {
+    @Override
+    public void execute(Realm realm) {
+        Dog myPuppy = realm.where(Dog.class).equalTo("age", 1).findFirst();
+        myPuppy.setAge(2);
+    }
+});
+
+myDog.getAge(); // => 2
+```
+> RealmResults are only available on thread that has the `realm` instance. To pass it between threads, use the `copyFromRealm()` Also, see following
+
+It is possible to use a RealmObject almost like a POJO. Extend your class from `RealmObject`. You can let the fields be `public`, and can use simple assignments instead of setters and getters.
+```java
+public class Dog extends RealmObject {
+    public String name;
+    public int age;
+}
+```
+You can use Dog like any other class: you can add logic to your getter and setter methods (for example, for validation), and you can add any custom methods you wish.
+
+To add your Dog object to a Realm, use the createObject or copyToRealm methods:
+```java
+realm.executeTransaction(new Realm.Transaction() {
+    @Overrride
+    public void execute(Realm realm) {
+        Dog dog = realm.createObject(Dog.class);
+        dog.name = "Fido";
+        dog.age  = 5;
+    }
+};
+```
+
+### What is the difference between a normal Java object and a Realm object?
+The main difference is that a normal Java object contains its own data while a Realm object doesn’t contain data but get or set the properties directly in the database.
+
+Instances of Realm objects can be either managed or unmanaged.
+
+Managed objects are persisted in Realm, are always up to date and thread confined. They are generally more lightweight than the unmanaged version as they take up less space on the Java heap.
+Unmanaged objects are just like ordinary Java objects, they are not persisted and they will not be updated automatically. They can be moved freely across threads.
+It is possible to convert between the two states using `Realm.copyToRealm` and `Realm.copyFromRealm`.
+
+## Realm notifications
+Your UI can get notified of changes in a Realm by adding a listener, which is executed whenever the Realm is changed:
+```java
+public class MyActivity extends Activity {
+    private Realm realm;
+    private RealmChangeListener realmListener;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+      super.onCreate(savedInstanceState);
+      realm = Realm.getDefaultInstance();
+      realmListener = new RealmChangeListener() {
+        @Override
+        public void onChange(Realm realm) {
+            // ... do something with the updates (UI, etc.) ...
+        }};
+      realm.addChangeListener(realmListener);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Remove the listener.
+        realm.removeChangeListener(realmListener);
+        // Close the Realm instance.
+        realm.close();
+    }
+}
+```
+A listener on a Realm receives the entire changed Realm.
+
+Add your doubts, suggestions, bugs to following section.
+## Doubts
+1. How to edit the wiki?
+
+## Reference and Read More
+This article is heavily copied from the official Realm [documentation](https://realm.io/docs/java/latest). Always consult it for advanced and updated info.
+
+### Read More 
+1. https://realm.io/docs/java/latest#migrations
+2. https://realm.io/docs/java/latest#encryption
+3. https://realm.io/docs/java/latest#other-libraries
+4. https://realm.io/docs/java/latest#best-practices
+5. https://realm.io/docs/java/latest#current-limitations
+6. https://realm.io/docs/java/latest#faq
+7. https://realm.io/docs/java/5.1.0/api/
