@@ -44,7 +44,7 @@ public class MyApplication extends Application {
 }
 ```
 
-## Database Structure (aka schema)
+## Models
 In realm, the schema is defined by pure java classes which extend RealmObject class. These are known as Realm Models. This class can have following field types
 - `boolean`
 - `byte`
@@ -56,12 +56,121 @@ In realm, the schema is defined by pure java classes which extend RealmObject cl
 - `String`
 - `Date`
 - `byte[]`
+- A model (class which inherits `RealmObject`)
+- `RealmList` (list) of above types. 
 
-## Usage
-1. Get a realm instance.
+### Required Fields
+Annotate a field as `@Required` to disallow null values.
+
+### Primary Keys
+To mark a field as a model’s primary key, use the annotation `@PrimaryKey`. The field type must either be a string or an integer number. Realm doesn’t support compound keys, i.e., using multiple fields as a single primary key. Using primary keys makes it possible to use the copyToRealmOrUpdate or insertOrUpdate methods. These looks for an object with a given primary key, and either updates it (if an object with that key already exists) or creates it (if the key does not exist). 
+
+### Indexing properties
+Annotate a field with `@Index` for faster reads (at the cost of slightly slow reads and slightly larger database size). Applicable for only `String`, `byte`, `short`, `int`, `long`, `boolean` and `Date` fields.
+
+## Queries
+> All fetches (including queries) are lazy in Realm, and the data is never copied.
+
+- First, start with name of model.
 ```java
-Realm realm = Realm.getDefaultInstance();
+RealmQuery<User> query = realm.where(User.class);
 ```
-> **Watch Out:** All objects whose reference depends on this instance variable get deleted when this variable is deleted. So make sure this variable is _visible_ from the scope it is used/referenced.
+- Lastly, execute the query by `findAll()`, `findAllAsync()` or `findFirst()` method.
 
---- to be completed
+In between, filter your query by following tools- 
+
+### Filtering
+The `where` method starts a `RealmQuery` by specifying a model. The filter criteria is specified with predicate methods, most of which have self-explanatory names (e.g., `equalTo`). A predicate always takes a field name as its first argument.
+
+Not all predicates can be used with all field types, see [RealmQuery documentation](https://realm.io/docs/java/5.1.0/api/io/realm/RealmQuery.html) for exact details.
+
+### Logical operators
+Conditions are implicitly joined with logical **and**. Logical **or** joins must be applied explicitly using `or`. You can also group conditions using `beginGroup` and `endGroup` to specify order of evaluation:
+```java
+RealmResults<User> r = realm.where(User.class)
+                            .greaterThan("age", 10)  // implicit AND
+                            .beginGroup()
+                                .equalTo("name", "Peter")
+                                .or()
+                                .contains("name", "Jo")
+                            .endGroup()
+                            .findAll();
+```
+Negate conditions with `not`. You can use the `not` operator with `beginGroup`/`endGroup` to negate sub-conditions only. If you wanted to all find users who are not named “Peter” or “Jo,” the query could be:
+```java
+RealmResults<User> r = realm.where(User.class)
+                           .not()
+                           .beginGroup()
+                                .equalTo("name", "Peter")
+                                .or()
+                                .contains("name", "Jo")
+                            .endGroup()
+                            .findAll();
+```
+### Sorting
+You can define how the results should be sorted when doing the query with the `sort` method.
+```java
+RealmResults<User> result = realm.where(User.class).sort("age").findAll();
+```
+Or you can sort any results already retrieved by Realm:
+```java
+result = result.sort("age"); // Sort ascending
+result = result.sort("age", Sort.DESCENDING);
+```
+Sorts are ascending by default; to change that, use `Sort.DESCENDING` as the second argument.
+
+### Unique values
+To return only unique values, use the `distinct` predicate. For example, to find out how many different names you have in your Realm:
+```java
+RealmResults<Person> unique = realm.where(Person.class).distinct("name").findAll();
+```
+> You can only call distinct on integer and string fields
+
+### Chaining queries
+You can run additional queries on result sets:
+```java
+RealmResults<Person> teenagers = realm.where(Person.class).between("age", 13, 20).findAll();
+Person firstJohn = teenagers.where().equalTo("name", "John").findFirst();
+```
+You can also chain queries on child objects as well. Assume the above Person object has a list of Dog objects.
+```java
+public class Dog extends RealmObject {
+    private int age;
+    // getters & setters ...
+}
+
+public class Person extends RealmObject {
+    private int age;
+    private RealmList<Dog> dogs;
+    // getters & setters ...
+}
+```
+You can query for all people between the age of 13 and 20 who have at least one dog which is one year old:
+```java
+RealmResults<Person> teensWithPups = realm.where(Person.class).between("age", 13, 20).equalTo("dogs.age", 1).findAll();
+```
+> Yes!, we can query based on subField of member field and so on using the `.` operator.
+
+## Deletion
+You can delete the results of a query from the Realm:
+```java
+// obtain the results of a query
+final RealmResults<Dog> results = realm.where(Dog.class).findAll();
+
+// All changes to data must happen in a transaction
+realm.executeTransaction(new Realm.Transaction() {
+    @Override
+    public void execute(Realm realm) {
+        // remove single match
+        results.deleteFirstFromRealm();
+        results.deleteLastFromRealm();
+
+        // remove a single object
+        Dog dog = results.get(5);
+        dog.deleteFromRealm();
+
+        // Delete all matches
+        results.deleteAllFromRealm();
+    }
+});
+```
