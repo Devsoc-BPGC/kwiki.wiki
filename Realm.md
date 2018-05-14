@@ -64,4 +64,4 @@ Realm realm = Realm.getDefaultInstance();
 ```
 > **Watch Out:** All objects whose reference depends on this instance variable get deleted when this variable is deleted. So make sure this variable is _visible_ from the scope it is used/referenced.
 
---- tbc
+--- to be completed
