@@ -4,6 +4,7 @@
 
 ### Storing Data
 1. [[Shared Preferences]]
+2. [[Realm]]
 
 ### UX Components
 1. [[Chrome Custom Tabs]]
