@@ -209,7 +209,7 @@ public class Dog extends RealmObject {
 ```
 You can use Dog like any other class: you can add logic to your getter and setter methods (for example, for validation), and you can add any custom methods you wish.
 
-To add your Dog object to a Realm, use the createObject or copyToRealm methods:
+To add your Dog object to a Realm, use the `createObject` or `copyToRealm` methods:
 ```java
 realm.executeTransaction(new Realm.Transaction() {
     @Overrride
