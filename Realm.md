@@ -66,7 +66,7 @@ Annotate a field as `@Required` to disallow null values.
 To mark a field as a model’s primary key, use the annotation `@PrimaryKey`. The field type must either be a string or an integer number. Realm doesn’t support compound keys, i.e., using multiple fields as a single primary key. Using primary keys makes it possible to use the copyToRealmOrUpdate or insertOrUpdate methods. These looks for an object with a given primary key, and either updates it (if an object with that key already exists) or creates it (if the key does not exist). 
 
 ### Indexing properties
-Annotate a field with `@Index` for faster reads (at the cost of slightly slow reads and slightly larger database size). Applicable for only `String`, `byte`, `short`, `int`, `long`, `boolean` and `Date` fields.
+Annotate a field with `@Index` for faster reads (at the cost of slightly slow writes and slightly larger database size). Applicable for only `String`, `byte`, `short`, `int`, `long`, `boolean` and `Date` fields.
 
 ## Queries
 > All fetches (including queries) are lazy in Realm, and the data is never copied.
