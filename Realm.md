@@ -8,7 +8,7 @@ buildscript {
         jcenter()
     }
     dependencies {
-        classpath "io.realm:realm-gradle-plugin:5.1.0"
+        classpath "io.realm:realm-gradle-plugin:5.2.0"
     }
 }
 ```
