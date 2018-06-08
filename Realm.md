@@ -16,7 +16,7 @@ buildscript {
 ```gradle
 apply plugin: 'realm-android'
 ```
-3. If not done earlier, crate an application class and add it to `AndroidManifest.xml` file.
+3. If not done earlier, create an application class and add it to `AndroidManifest.xml` file.
 > `MyApplication.java`
 ```java
 public class MyApplication extends Application {
